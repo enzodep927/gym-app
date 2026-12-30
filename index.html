@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym 3 Días</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #121212; color: #fff; padding: 16px; max-width: 500px; margin: auto; }
+        h1 { font-size: 1.4rem; text-align: center; color: #00e676; }
+        .card { background: #1e1e1e; padding: 14px; border-radius: 10px; margin-bottom: 14px; }
+        label { display: block; margin-bottom: 6px; font-weight: bold; font-size: 0.9rem; }
+        select, button { width: 100%; padding: 10px; border-radius: 6px; border: none; font-size: 1rem; margin-bottom: 10px; }
+        select { background: #2c2c2c; color: #fff; }
+        button { background: #00e676; color: #000; font-weight: bold; cursor: pointer; }
+        .rutina-item { border-left: 3px solid #00e676; padding-left: 10px; margin-top: 8px; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <h1>Generador de Rutina (3 Días)</h1>
+    <div id="dias-container"></div>
+    <button onclick="generarRutina()">Generar y Guardar Rutina</button>
+    <div id="resultado"></div>
+
+    <script>
+        const ejerciciosDB = {
+            "Pecho": ["Press de banca plano", "Press inclinado con mancuernas", "Aperturas en polea", "Fondos en paralelas"],
+            "Espalda": ["Jalón al pecho", "Remo con barra", "Remo en polea baja", "Pull-over en polea"],
+            "Piernas": ["Sentadilla libre", "Prensa 45°", "Peso muerto rumano", "Sillón de cuádriceps"],
+            "Hombros": ["Press militar con mancuernas", "Vuelos laterales", "Pájaros posteriores", "Remo al mentón"],
+            "Bíceps": ["Curl con barra Z", "Curl martillo", "Curl inclinado con mancuernas", "Curl en polea baja"],
+            "Tríceps": ["Extensión en polea con soga", "Press francés", "Fondos entre bancos", "Patada de burro"]
+        };
+
+        const musculos = Object.keys(ejerciciosDB);
+        const container = document.getElementById('dias-container');
+
+        for (let i = 1; i <= 3; i++) {
+            container.innerHTML += `
+                <div class="card">
+                    <label>Día ${i} - Selecciona 2 músculos:</label>
+                    <select id="d${i}m1">${musculos.map(m => `<option value="${m}">${m}</option>`).join('')}</select>
+                    <select id="d${i}m2">${musculos.map((m, idx) => `<option value="${m}" ${idx===1?'selected':''}>${m}</option>`).join('')}</select>
+                </div>`;
+        }
+
+        function obtenerAleatorios(lista, cantidad) {
+            return [...lista].sort(() => 0.5 - Math.random()).slice(0, cantidad);
+        }
+
+        function generarRutina() {
+            let html = "";
+            for (let i = 1; i <= 3; i++) {
+                const m1 = document.getElementById(`d${i}m1`).value;
+                const m2 = document.getElementById(`d${i}m2`).value;
+                if (m1 === m2) return alert(`En el Día ${i} elegiste el mismo músculo dos veces.`);
+                
+                const ej1 = obtenerAleatorios(ejerciciosDB[m1], 3);
+                const ej2 = obtenerAleatorios(ejerciciosDB[m2], 3);
+                
+                html += `<div class="card"><strong>Día ${i}: ${m1} + ${m2}</strong>`;
+                [...ej1, ...ej2].forEach(ej => {
+                    html += `<div class="rutina-item">${ej} — 3x10-12 (90s desc.)</div>`;
+                });
+                html += `</div>`;
+            }
+            document.getElementById('resultado').innerHTML = html;
+            localStorage.setItem('miRutinaGym', html);
+        }
+
+        window.onload = () => {
+            const guardada = localStorage.getItem('miRutinaGym');
+            if (guardada) document.getElementById('resultado').innerHTML = guardada;
+        };
+    </script>
+</body>
+</html>
